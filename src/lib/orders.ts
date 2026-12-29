@@ -10,16 +10,22 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   cancelled: "Cancelado",
 };
 
-export const COLUMNS: { key: string; label: string; statuses: OrderStatus[] }[] = [
-  { key: "received", label: "Recebido", statuses: ["received"] },
-  { key: "confirmed", label: "Confirmado", statuses: ["confirmed"] },
-  { key: "preparing", label: "Preparando", statuses: ["preparing"] },
+export const COLUMNS: {
+  key: string;
+  label: string;
+  statuses: OrderStatus[];
+  accent: string;
+}[] = [
+  { key: "received", label: "Recebida", statuses: ["received"], accent: "blue" },
+  { key: "confirmed", label: "Confirmada", statuses: ["confirmed"], accent: "amber" },
+  { key: "preparing", label: "Em preparo", statuses: ["preparing"], accent: "orange" },
   {
     key: "dispatch",
-    label: "A caminho / Pronto",
+    label: "A caminho / Pronta",
     statuses: ["out_for_delivery", "ready_for_pickup"],
+    accent: "emerald",
   },
-  { key: "completed", label: "Finalizado", statuses: ["completed"] },
+  { key: "completed", label: "Finalizada", statuses: ["completed"], accent: "slate" },
 ];
 
 export function getNextStatus(

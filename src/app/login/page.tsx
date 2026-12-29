@@ -11,7 +11,7 @@ export default function LoginPage() {
   const [state, formAction, pending] = useActionState(signIn, { error: "" });
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+    <div className="dark flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="gap-1">
           <span className="text-sm font-semibold tracking-wide text-primary uppercase">

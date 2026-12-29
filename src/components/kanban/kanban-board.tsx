@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { COLUMNS } from "@/lib/orders";
+import { COLUMN_ACCENT } from "@/lib/column-accent";
 import type { Order } from "@/types/order";
 import { OrderCard } from "./order-card";
 
@@ -52,20 +53,22 @@ export function KanbanBoard({ initialOrders }: { initialOrders: Order[] }) {
           .filter((order) => column.statuses.includes(order.status))
           .sort((a, b) => a.created_at.localeCompare(b.created_at));
 
+        const accent = COLUMN_ACCENT[column.accent];
+
         return (
-          <div key={column.key} className="flex flex-col gap-2 rounded-lg bg-muted/40 p-2">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <span
-                  className={
-                    column.key === "completed"
-                      ? "size-2 rounded-full bg-muted-foreground/40"
-                      : "size-2 rounded-full bg-primary"
-                  }
-                />
+          <div
+            key={column.key}
+            className={`flex flex-col gap-3 rounded-lg border-t-4 bg-card p-3 ${accent.border}`}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold tracking-wide text-foreground uppercase">
                 {column.label}
               </h2>
-              <span className="text-xs text-muted-foreground">{columnOrders.length}</span>
+              <span
+                className={`flex size-5 items-center justify-center rounded-full text-xs font-semibold ${accent.badgeBg} ${accent.badgeText}`}
+              >
+                {columnOrders.length}
+              </span>
             </div>
             <div className="flex flex-col gap-3">
               {columnOrders.map((order) => (

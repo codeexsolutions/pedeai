@@ -19,10 +19,12 @@ export default async function PainelLayout({ children }: { children: React.React
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="flex items-center justify-between border-b bg-background px-6 py-3">
+    <div className="dark min-h-screen bg-background text-foreground">
+      <header className="flex items-center justify-between border-b border-border bg-card px-6 py-3">
         <div className="flex items-center gap-6">
-          <span className="font-semibold text-primary">{establishmentName ?? "PedeAI"}</span>
+          <span className="font-bold tracking-tight text-primary">
+            🍕 {establishmentName ?? "PedeAI"}
+          </span>
           <PainelNav />
         </div>
         <LogoutButton />
