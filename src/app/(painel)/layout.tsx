@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/logout-button";
 
@@ -20,7 +21,13 @@ export default async function PainelLayout({ children }: { children: React.React
   return (
     <div className="min-h-screen bg-muted/30">
       <header className="flex items-center justify-between border-b bg-background px-6 py-3">
-        <span className="font-semibold">{establishmentName ?? "PedeAI"}</span>
+        <div className="flex items-center gap-6">
+          <span className="font-semibold">{establishmentName ?? "PedeAI"}</span>
+          <nav className="flex gap-4 text-sm">
+            <Link href="/pedidos">Pedidos</Link>
+            <Link href="/cardapio">Cardápio</Link>
+          </nav>
+        </div>
         <LogoutButton />
       </header>
       <main className="p-4">{children}</main>
