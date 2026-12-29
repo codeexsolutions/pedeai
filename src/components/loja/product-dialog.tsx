@@ -83,7 +83,7 @@ export function ProductDialog({
     if (product.is_pizza && selectedFlavors.length === 0) return;
 
     addItem({
-      key: crypto.randomUUID(),
+      key: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
       productId: product.id,
       productName: product.name,
       variantId: variant.id,
