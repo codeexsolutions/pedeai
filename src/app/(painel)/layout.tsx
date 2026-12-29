@@ -1,6 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { LogoutButton } from "@/components/logout-button";
-import { PainelNav } from "@/components/painel-nav";
+import { PainelSidebar } from "@/components/painel-sidebar";
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -19,17 +18,9 @@ export default async function PainelLayout({ children }: { children: React.React
   }
 
   return (
-    <div className="dark min-h-screen bg-background text-foreground">
-      <header className="flex items-center justify-between border-b border-border bg-card px-6 py-3">
-        <div className="flex items-center gap-6">
-          <span className="font-bold tracking-tight text-primary">
-            🍕 {establishmentName ?? "PedeAI"}
-          </span>
-          <PainelNav />
-        </div>
-        <LogoutButton />
-      </header>
-      <main className="p-4">{children}</main>
+    <div className="dark flex min-h-screen bg-background text-foreground">
+      <PainelSidebar establishmentName={establishmentName} userEmail={user?.email ?? null} />
+      <main className="flex-1 overflow-x-auto p-6">{children}</main>
     </div>
   );
 }

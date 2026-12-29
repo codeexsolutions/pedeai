@@ -29,7 +29,7 @@ export default async function ConfiguracoesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold">Configurações</h1>
+      <h1 className="text-xl font-bold">⚙️ Configurações</h1>
 
       <Card className="max-w-lg">
         <CardHeader>

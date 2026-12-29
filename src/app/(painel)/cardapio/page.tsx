@@ -53,7 +53,7 @@ export default async function CardapioPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold">Cardápio</h1>
+      <h1 className="text-xl font-bold">🍕 Cardápio</h1>
 
       <Card>
         <CardHeader>
