@@ -42,6 +42,7 @@ export async function createProduct(formData: FormData) {
   const categoryId = (formData.get("category_id") as string) || null;
   const variantName = (formData.get("variant_name") as string) || "Único";
   const price = Number(formData.get("price"));
+  const isPizza = formData.get("is_pizza") === "on";
 
   const { supabase, establishmentId } = await getEstablishmentId();
 
@@ -52,6 +53,7 @@ export async function createProduct(formData: FormData) {
       category_id: categoryId,
       name,
       description,
+      is_pizza: isPizza,
     })
     .select("id")
     .single();
@@ -99,5 +101,58 @@ export async function deleteVariant(formData: FormData) {
   const { supabase } = await getEstablishmentId();
 
   await supabase.from("product_variants").delete().eq("id", id);
+  revalidatePath("/cardapio");
+}
+
+export async function createFlavor(formData: FormData) {
+  const name = formData.get("name") as string;
+  const extraPrice = Number(formData.get("extra_price") || 0);
+  const { supabase, establishmentId } = await getEstablishmentId();
+
+  await supabase
+    .from("flavors")
+    .insert({ establishment_id: establishmentId, name, extra_price: extraPrice });
+  revalidatePath("/cardapio");
+}
+
+export async function deleteFlavor(formData: FormData) {
+  const id = formData.get("id") as string;
+  const { supabase } = await getEstablishmentId();
+
+  await supabase.from("flavors").delete().eq("id", id);
+  revalidatePath("/cardapio");
+}
+
+export async function createCrust(formData: FormData) {
+  const name = formData.get("name") as string;
+  const price = Number(formData.get("price") || 0);
+  const { supabase, establishmentId } = await getEstablishmentId();
+
+  await supabase.from("crusts").insert({ establishment_id: establishmentId, name, price });
+  revalidatePath("/cardapio");
+}
+
+export async function deleteCrust(formData: FormData) {
+  const id = formData.get("id") as string;
+  const { supabase } = await getEstablishmentId();
+
+  await supabase.from("crusts").delete().eq("id", id);
+  revalidatePath("/cardapio");
+}
+
+export async function createAddon(formData: FormData) {
+  const name = formData.get("name") as string;
+  const price = Number(formData.get("price") || 0);
+  const { supabase, establishmentId } = await getEstablishmentId();
+
+  await supabase.from("addons").insert({ establishment_id: establishmentId, name, price });
+  revalidatePath("/cardapio");
+}
+
+export async function deleteAddon(formData: FormData) {
+  const id = formData.get("id") as string;
+  const { supabase } = await getEstablishmentId();
+
+  await supabase.from("addons").delete().eq("id", id);
   revalidatePath("/cardapio");
 }

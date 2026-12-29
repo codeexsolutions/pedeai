@@ -29,10 +29,15 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isAuthRoute = request.nextUrl.pathname.startsWith("/login");
-  const isPublicAsset = request.nextUrl.pathname.startsWith("/_next");
+  const { pathname } = request.nextUrl;
+  const isPublicRoute =
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/loja/") ||
+    pathname === "/pedido" ||
+    pathname.startsWith("/pedido/") ||
+    pathname.startsWith("/_next");
 
-  if (!user && !isAuthRoute && !isPublicAsset) {
+  if (!user && !isPublicRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

@@ -24,7 +24,7 @@ export async function updateEstablishment(formData: FormData) {
   const openingHours = (formData.get("opening_hours") as string) || null;
   const isActive = formData.get("is_active") === "on";
 
-  await supabase
+  const { error } = await supabase
     .from("establishments")
     .update({
       name,
@@ -36,6 +36,9 @@ export async function updateEstablishment(formData: FormData) {
     })
     .eq("id", profile.establishment_id);
 
+  if (error) throw new Error(`Falha ao salvar: ${error.message}`);
+
   revalidatePath("/configuracoes");
   revalidatePath("/pedidos");
+  revalidatePath("/loja/[slug]", "layout");
 }

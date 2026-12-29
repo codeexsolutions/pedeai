@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { Category, Product } from "@/types/catalog";
+import type { Category, Product, Flavor, Crust, Addon } from "@/types/catalog";
 import {
   createCategory,
   deleteCategory,
@@ -17,21 +17,39 @@ import {
   toggleProductActive,
   addVariant,
   deleteVariant,
+  createFlavor,
+  deleteFlavor,
+  createCrust,
+  deleteCrust,
+  createAddon,
+  deleteAddon,
 } from "./actions";
 
 export default async function CardapioPage() {
   const supabase = await createClient();
 
-  const [{ data: categories }, { data: products }] = await Promise.all([
+  const [
+    { data: categories },
+    { data: products },
+    { data: flavors },
+    { data: crusts },
+    { data: addons },
+  ] = await Promise.all([
     supabase.from("categories").select("*").order("name"),
     supabase
       .from("products")
       .select("*, product_variants(*)")
       .order("name"),
+    supabase.from("flavors").select("*").order("name"),
+    supabase.from("crusts").select("*").order("name"),
+    supabase.from("addons").select("*").order("name"),
   ]);
 
   const categoryList = (categories as Category[]) ?? [];
   const productList = (products as Product[]) ?? [];
+  const flavorList = (flavors as Flavor[]) ?? [];
+  const crustList = (crusts as Crust[]) ?? [];
+  const addonList = (addons as Addon[]) ?? [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -113,6 +131,13 @@ export default async function CardapioPage() {
               </div>
             </div>
 
+            <div className="flex items-center gap-2">
+              <input id="is_pizza" name="is_pizza" type="checkbox" className="h-4 w-4" />
+              <Label htmlFor="is_pizza">
+                É pizza (permite sabores, meio a meio, borda e adicionais)
+              </Label>
+            </div>
+
             <Button type="submit" className="self-start">
               Criar produto
             </Button>
@@ -126,7 +151,14 @@ export default async function CardapioPage() {
             <CardHeader className="pb-2">
               <div className="flex items-start justify-between">
                 <div>
-                  <CardTitle className="text-base">{product.name}</CardTitle>
+                  <CardTitle className="text-base">
+                    {product.name}
+                    {product.is_pizza && (
+                      <span className="ml-2 rounded bg-secondary px-1.5 py-0.5 text-xs font-normal text-secondary-foreground">
+                        pizza
+                      </span>
+                    )}
+                  </CardTitle>
                   {product.description && (
                     <p className="text-xs text-muted-foreground">{product.description}</p>
                   )}
@@ -194,6 +226,129 @@ export default async function CardapioPage() {
         {productList.length === 0 && (
           <p className="text-sm text-muted-foreground">Nenhum produto cadastrado ainda.</p>
         )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Sabores de pizza</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <form action={createFlavor} className="flex gap-2">
+              <Input name="name" placeholder="Ex: Calabresa" required />
+              <Input
+                name="extra_price"
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="Adicional (R$)"
+                className="w-32"
+              />
+              <Button type="submit" size="sm">
+                +
+              </Button>
+            </form>
+            <ul className="flex flex-col gap-1">
+              {flavorList.map((flavor) => (
+                <li key={flavor.id} className="flex items-center justify-between text-sm">
+                  <span>
+                    {flavor.name}
+                    {flavor.extra_price > 0 ? ` (+R$ ${flavor.extra_price.toFixed(2)})` : ""}
+                  </span>
+                  <form action={deleteFlavor}>
+                    <input type="hidden" name="id" value={flavor.id} />
+                    <Button type="submit" variant="ghost" size="sm">
+                      Remover
+                    </Button>
+                  </form>
+                </li>
+              ))}
+              {flavorList.length === 0 && (
+                <p className="text-xs text-muted-foreground">Nenhum sabor ainda.</p>
+              )}
+            </ul>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Bordas</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <form action={createCrust} className="flex gap-2">
+              <Input name="name" placeholder="Ex: Catupiry" required />
+              <Input
+                name="price"
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="Preço (R$)"
+                className="w-32"
+              />
+              <Button type="submit" size="sm">
+                +
+              </Button>
+            </form>
+            <ul className="flex flex-col gap-1">
+              {crustList.map((crust) => (
+                <li key={crust.id} className="flex items-center justify-between text-sm">
+                  <span>
+                    {crust.name} — R$ {crust.price.toFixed(2)}
+                  </span>
+                  <form action={deleteCrust}>
+                    <input type="hidden" name="id" value={crust.id} />
+                    <Button type="submit" variant="ghost" size="sm">
+                      Remover
+                    </Button>
+                  </form>
+                </li>
+              ))}
+              {crustList.length === 0 && (
+                <p className="text-xs text-muted-foreground">Nenhuma borda ainda.</p>
+              )}
+            </ul>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Adicionais</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            <form action={createAddon} className="flex gap-2">
+              <Input name="name" placeholder="Ex: Bacon extra" required />
+              <Input
+                name="price"
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="Preço (R$)"
+                className="w-32"
+              />
+              <Button type="submit" size="sm">
+                +
+              </Button>
+            </form>
+            <ul className="flex flex-col gap-1">
+              {addonList.map((addon) => (
+                <li key={addon.id} className="flex items-center justify-between text-sm">
+                  <span>
+                    {addon.name} — R$ {addon.price.toFixed(2)}
+                  </span>
+                  <form action={deleteAddon}>
+                    <input type="hidden" name="id" value={addon.id} />
+                    <Button type="submit" variant="ghost" size="sm">
+                      Remover
+                    </Button>
+                  </form>
+                </li>
+              ))}
+              {addonList.length === 0 && (
+                <p className="text-xs text-muted-foreground">Nenhum adicional ainda.</p>
+              )}
+            </ul>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
