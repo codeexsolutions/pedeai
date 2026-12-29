@@ -39,7 +39,9 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname === "/icon" ||
     pathname === "/apple-icon" ||
-    pathname === "/favicon.ico";
+    pathname === "/favicon.ico" ||
+    pathname === "/sw.js" ||
+    pathname === "/pwa-fallback-icon";
 
   if (!user && !isPublicRoute) {
     const url = request.nextUrl.clone();

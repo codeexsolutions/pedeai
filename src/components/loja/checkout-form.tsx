@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChoiceCard } from "./choice-card";
 import { useCart } from "@/lib/cart/cart-context";
+import { setLastOrder } from "@/lib/cart/last-order";
 import { createOrder, type CheckoutPayload } from "@/app/loja/[slug]/checkout/actions";
 
 interface EstablishmentInfo {
@@ -85,6 +86,7 @@ export function CheckoutForm({ establishment }: { establishment: EstablishmentIn
       return;
     }
 
+    setLastOrder(establishment.slug, result.trackingToken);
     clear();
     router.push(`/loja/${establishment.slug}/confirmado?token=${result.trackingToken}`);
   }
