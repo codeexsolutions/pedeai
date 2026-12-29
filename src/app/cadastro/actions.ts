@@ -6,6 +6,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export type SignupState = { error: string };
 
+const MAX_LOGO_BYTES = 2 * 1024 * 1024; // 2MB — limite obrigatório para não pesar no storage
+const ALLOWED_LOGO_TYPES: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
+
 function slugify(name: string) {
   return name
     .normalize("NFD")
@@ -39,6 +46,17 @@ export async function signUp(
   const baseSlug = slugify(establishmentName);
   if (!baseSlug) {
     return { error: "Nome da pizzaria inválido." };
+  }
+
+  const logo = formData.get("logo") as File | null;
+  const hasLogo = logo && logo.size > 0;
+  if (hasLogo) {
+    if (!ALLOWED_LOGO_TYPES[logo.type]) {
+      return { error: "Formato de imagem inválido. Use PNG, JPG ou WEBP." };
+    }
+    if (logo.size > MAX_LOGO_BYTES) {
+      return { error: "A logo deve ter no máximo 2MB." };
+    }
   }
 
   const admin = createAdminClient();
@@ -92,6 +110,27 @@ export async function signUp(
     await admin.auth.admin.deleteUser(userId);
     await admin.from("establishments").delete().eq("id", establishment.id);
     return { error: "Não foi possível concluir o cadastro. Tente novamente." };
+  }
+
+  if (hasLogo) {
+    const ext = ALLOWED_LOGO_TYPES[logo.type];
+    const { error: uploadError } = await admin.storage
+      .from("logos")
+      .upload(`${establishment.id}/logo.${ext}`, logo, {
+        contentType: logo.type,
+        upsert: true,
+      });
+
+    if (!uploadError) {
+      const { data: publicUrl } = admin.storage
+        .from("logos")
+        .getPublicUrl(`${establishment.id}/logo.${ext}`);
+      await admin
+        .from("establishments")
+        .update({ logo_url: publicUrl.publicUrl })
+        .eq("id", establishment.id);
+    }
+    // Falha no upload não bloqueia o cadastro: a pizzaria fica com iniciais por enquanto.
   }
 
   const supabase = await createClient();

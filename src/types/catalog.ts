@@ -63,5 +63,6 @@ export interface Establishment {
   delivery_fee: number;
   min_order_amount: number;
   opening_hours: string | null;
+  logo_url: string | null;
   is_active: boolean;
 }

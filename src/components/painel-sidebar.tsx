@@ -6,6 +6,7 @@ import { ClipboardList, UtensilsCrossed, Settings, LogOut, History } from "lucid
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
+import { EstablishmentLogo } from "@/components/establishment-logo";
 
 const LINKS = [
   { href: "/pedidos", label: "Pedidos", icon: ClipboardList },
@@ -16,9 +17,11 @@ const LINKS = [
 
 export function PainelSidebar({
   establishmentName,
+  establishmentLogoUrl,
   userEmail,
 }: {
   establishmentName: string | null;
+  establishmentLogoUrl?: string | null;
   userEmail: string | null;
 }) {
   const pathname = usePathname();
@@ -33,9 +36,14 @@ export function PainelSidebar({
 
   return (
     <aside className="flex h-screen w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
-      <div className="px-5 py-5">
-        <span className="text-lg font-extrabold tracking-tight text-primary">
-          🍕 {establishmentName ?? "PedeAI"}
+      <div className="flex items-center gap-2 px-5 py-5">
+        <EstablishmentLogo
+          name={establishmentName ?? "PedeAI"}
+          logoUrl={establishmentLogoUrl}
+          className="size-8 text-xs"
+        />
+        <span className="truncate text-lg font-extrabold tracking-tight text-primary">
+          {establishmentName ?? "PedeAI"}
         </span>
       </div>
 

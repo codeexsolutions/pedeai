@@ -1,15 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { signUp } from "./actions";
 
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+const ALLOWED_LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
+
 export default function CadastroPage() {
   const [state, formAction, pending] = useActionState(signUp, { error: "" });
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState("");
+
+  function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    setLogoPreview(null);
+    setLogoError("");
+    if (!file) return;
+
+    if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
+      setLogoError("Formato inválido. Use PNG, JPG ou WEBP.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > MAX_LOGO_BYTES) {
+      setLogoError("A logo deve ter no máximo 2MB.");
+      e.target.value = "";
+      return;
+    }
+    setLogoPreview(URL.createObjectURL(file));
+  }
 
   return (
     <div className="dark flex min-h-screen items-center justify-center bg-background p-4">
@@ -29,6 +53,30 @@ export default function CadastroPage() {
             <div className="flex flex-col gap-2">
               <Label htmlFor="phone">Telefone/WhatsApp</Label>
               <Input id="phone" name="phone" type="tel" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="logo">Logo (opcional, máx. 2MB)</Label>
+              <div className="flex items-center gap-3">
+                {logoPreview && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={logoPreview}
+                    alt="Prévia da logo"
+                    className="size-12 shrink-0 rounded-full object-cover"
+                  />
+                )}
+                <Input
+                  id="logo"
+                  name="logo"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleLogoChange}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Sem logo? Usamos as iniciais da pizzaria.
+              </p>
+              {logoError && <p className="text-sm text-destructive">{logoError}</p>}
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">E-mail</Label>
