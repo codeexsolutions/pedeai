@@ -26,6 +26,7 @@ export default async function PainelLayout({ children }: { children: React.React
           <nav className="flex gap-4 text-sm">
             <Link href="/pedidos">Pedidos</Link>
             <Link href="/cardapio">Cardápio</Link>
+            <Link href="/configuracoes">Configurações</Link>
           </nav>
         </div>
         <LogoutButton />
