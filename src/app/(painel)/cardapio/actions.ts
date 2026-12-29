@@ -40,6 +40,7 @@ export async function createProduct(formData: FormData) {
   const name = formData.get("name") as string;
   const description = (formData.get("description") as string) || null;
   const categoryId = (formData.get("category_id") as string) || null;
+  const imageUrl = (formData.get("image_url") as string) || null;
   const variantName = (formData.get("variant_name") as string) || "Único";
   const price = Number(formData.get("price"));
   const isPizza = formData.get("is_pizza") === "on";
@@ -53,6 +54,7 @@ export async function createProduct(formData: FormData) {
       category_id: categoryId,
       name,
       description,
+      image_url: imageUrl,
       is_pizza: isPizza,
     })
     .select("id")

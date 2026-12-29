@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, UtensilsCrossed, Settings, LogOut } from "lucide-react";
+import { ClipboardList, UtensilsCrossed, Settings, LogOut, History } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 
 const LINKS = [
   { href: "/pedidos", label: "Pedidos", icon: ClipboardList },
+  { href: "/historico", label: "Histórico", icon: History },
   { href: "/cardapio", label: "Cardápio", icon: UtensilsCrossed },
   { href: "/configuracoes", label: "Configurações", icon: Settings },
 ];

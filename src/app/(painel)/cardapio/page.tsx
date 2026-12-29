@@ -101,6 +101,16 @@ export default async function CardapioPage() {
             </div>
 
             <div className="flex flex-col gap-2">
+              <Label htmlFor="image_url">URL da imagem (opcional)</Label>
+              <Input
+                id="image_url"
+                name="image_url"
+                type="url"
+                placeholder="https://..."
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
               <Label htmlFor="category_id">Categoria</Label>
               <select
                 id="category_id"
@@ -150,18 +160,28 @@ export default async function CardapioPage() {
           <Card key={product.id}>
             <CardHeader className="pb-2">
               <div className="flex items-start justify-between">
-                <div>
-                  <CardTitle className="text-base">
-                    {product.name}
-                    {product.is_pizza && (
-                      <span className="ml-2 rounded bg-secondary px-1.5 py-0.5 text-xs font-normal text-secondary-foreground">
-                        pizza
-                      </span>
-                    )}
-                  </CardTitle>
-                  {product.description && (
-                    <p className="text-xs text-muted-foreground">{product.description}</p>
+                <div className="flex items-start gap-3">
+                  {product.image_url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className="size-12 shrink-0 rounded-md border border-border object-cover"
+                    />
                   )}
+                  <div>
+                    <CardTitle className="text-base">
+                      {product.name}
+                      {product.is_pizza && (
+                        <span className="ml-2 rounded bg-secondary px-1.5 py-0.5 text-xs font-normal text-secondary-foreground">
+                          pizza
+                        </span>
+                      )}
+                    </CardTitle>
+                    {product.description && (
+                      <p className="text-xs text-muted-foreground">{product.description}</p>
+                    )}
+                  </div>
                 </div>
                 <div className="flex gap-2">
                   <form action={toggleProductActive}>

@@ -47,11 +47,21 @@ export function ProductList({
                 key={product.id}
                 className="border-border/70 shadow-sm transition-shadow hover:shadow-md"
               >
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-base">{product.name}</CardTitle>
-                  {product.description && (
-                    <p className="text-xs text-muted-foreground">{product.description}</p>
+                <CardHeader className="flex flex-row items-start gap-3 pb-2">
+                  {product.image_url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={product.image_url}
+                      alt={product.name}
+                      className="size-16 shrink-0 rounded-md border border-border object-cover"
+                    />
                   )}
+                  <div>
+                    <CardTitle className="text-base">{product.name}</CardTitle>
+                    {product.description && (
+                      <p className="text-xs text-muted-foreground">{product.description}</p>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-primary">

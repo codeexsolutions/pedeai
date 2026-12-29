@@ -49,6 +49,11 @@ export function CheckoutForm({ establishment }: { establishment: EstablishmentIn
       setError(`Pedido mínimo: R$ ${establishment.min_order_amount.toFixed(2)}`);
       return;
     }
+    const phoneDigits = customerPhone.replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 11) {
+      setError("Telefone inválido. Informe DDD + número (10 ou 11 dígitos).");
+      return;
+    }
     if (fulfillmentType === "delivery" && (!addressStreet || !addressNumber || !addressNeighborhood)) {
       setError("Preencha o endereço completo para entrega.");
       return;
@@ -57,7 +62,7 @@ export function CheckoutForm({ establishment }: { establishment: EstablishmentIn
     setSubmitting(true);
     const payload: CheckoutPayload = {
       customerName,
-      customerPhone,
+      customerPhone: phoneDigits,
       fulfillmentType,
       addressStreet,
       addressNumber,
