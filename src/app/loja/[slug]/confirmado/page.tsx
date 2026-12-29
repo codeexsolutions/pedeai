@@ -36,30 +36,43 @@ export default async function ConfirmadoPage({
     : null;
 
   return (
-    <div className="flex flex-col gap-4 text-center">
-      <h1 className="text-lg font-semibold">Pedido enviado!</h1>
+    <div className="flex flex-col items-center gap-3 pt-8 text-center">
+      <div className="flex size-14 items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground">
+        ✓
+      </div>
+      <h1 className="text-xl font-bold">Pedido enviado!</h1>
       <p className="text-sm text-muted-foreground">
-        Status atual: {STATUS_LABELS[order.status as OrderStatus]}
+        Status atual:{" "}
+        <span className="font-medium text-foreground">
+          {STATUS_LABELS[order.status as OrderStatus]}
+        </span>
       </p>
-      <p className="text-sm">Total: R$ {Number(order.total_amount).toFixed(2)}</p>
+      <p className="text-lg font-semibold text-primary">
+        R$ {Number(order.total_amount).toFixed(2)}
+      </p>
 
-      {whatsappLink && (
-        <a
-          href={whatsappLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(buttonVariants(), "justify-center")}
+      <div className="mt-4 flex w-full flex-col gap-3">
+        {whatsappLink && (
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants(), "justify-center")}
+          >
+            Avisar a pizzaria pelo WhatsApp
+          </a>
+        )}
+
+        <Link
+          href={`/pedido/${token}`}
+          className={cn(buttonVariants({ variant: "outline" }), "justify-center")}
         >
-          Avisar a pizzaria pelo WhatsApp
-        </a>
-      )}
-
-      <Link href={`/pedido/${token}`} className="text-sm underline">
-        Acompanhar meu pedido
-      </Link>
-      <Link href={`/loja/${slug}`} className="text-sm underline text-muted-foreground">
-        Voltar ao cardápio
-      </Link>
+          Acompanhar meu pedido
+        </Link>
+        <Link href={`/loja/${slug}`} className="text-sm text-muted-foreground underline">
+          Voltar ao cardápio
+        </Link>
+      </div>
     </div>
   );
 }

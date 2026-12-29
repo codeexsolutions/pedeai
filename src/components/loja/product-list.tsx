@@ -34,13 +34,19 @@ export function ProductList({
     <div className="flex flex-col gap-6">
       {groups.map((group) => (
         <div key={group.category?.id ?? "sem-categoria"} className="flex flex-col gap-3">
-          <h2 className="text-base font-semibold">{group.category?.name ?? "Outros"}</h2>
+          <h2 className="inline-flex w-fit items-center gap-2 text-base font-bold text-foreground">
+            <span className="h-4 w-1.5 rounded-full bg-primary" />
+            {group.category?.name ?? "Outros"}
+          </h2>
           {group.items.map((product) => {
             const prices = product.product_variants.map((v) => v.price);
             const minPrice = prices.length > 0 ? Math.min(...prices) : 0;
 
             return (
-              <Card key={product.id}>
+              <Card
+                key={product.id}
+                className="border-border/70 shadow-sm transition-shadow hover:shadow-md"
+              >
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base">{product.name}</CardTitle>
                   {product.description && (
@@ -48,7 +54,7 @@ export function ProductList({
                   )}
                 </CardHeader>
                 <CardContent className="flex items-center justify-between">
-                  <span className="text-sm font-medium">
+                  <span className="text-sm font-semibold text-primary">
                     {prices.length > 1 ? "a partir de " : ""}R$ {minPrice.toFixed(2)}
                   </span>
                   <Button size="sm" onClick={() => setSelectedProduct(product)}>

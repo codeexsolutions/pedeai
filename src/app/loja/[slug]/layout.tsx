@@ -25,10 +25,12 @@ export default async function LojaLayout({
   return (
     <CartProvider establishmentSlug={slug}>
       <div className="mx-auto flex min-h-screen max-w-xl flex-col bg-background">
-        <header className="bg-primary px-4 py-4 text-primary-foreground">
-          <h1 className="text-lg font-semibold">{establishment.name}</h1>
+        <header className="bg-primary px-5 py-6 text-primary-foreground shadow-md">
+          <h1 className="text-2xl font-bold tracking-tight">🍕 {establishment.name}</h1>
           {establishment.opening_hours && (
-            <p className="text-xs text-primary-foreground/80">{establishment.opening_hours}</p>
+            <p className="mt-1 text-sm text-primary-foreground/85">
+              {establishment.opening_hours}
+            </p>
           )}
         </header>
         <main className="flex-1 p-4 pb-24">{children}</main>

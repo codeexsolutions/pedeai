@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { COLUMNS, STATUS_LABELS } from "@/lib/orders";
+import { COLUMNS } from "@/lib/orders";
 import { AutoRefresh } from "@/components/auto-refresh";
 import type { OrderStatus } from "@/types/order";
 
@@ -23,27 +23,39 @@ export default async function AcompanharPedidoPage({
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col gap-6 p-4">
       <AutoRefresh />
-      <h1 className="text-lg font-semibold">Pedido de {order.customer_name}</h1>
+      <h1 className="text-xl font-bold">Pedido de {order.customer_name}</h1>
 
       <div className="flex flex-col gap-2">
         {COLUMNS.filter((col) => col.key !== "completed" || status === "completed").map(
-          (col, index) => (
-            <div
-              key={col.key}
-              className={`rounded-md border p-3 text-sm ${
-                index === stepIndex ? "border-primary bg-primary/5 font-medium" : "text-muted-foreground"
-              }`}
-            >
-              {col.label}
-            </div>
-          ),
+          (col, index) => {
+            const isActive = index === stepIndex;
+            const isDone = index < stepIndex;
+            return (
+              <div
+                key={col.key}
+                className={`flex items-center gap-3 rounded-lg border p-3 text-sm ${
+                  isActive
+                    ? "border-primary bg-primary text-primary-foreground font-semibold shadow-sm"
+                    : isDone
+                      ? "border-border bg-muted text-muted-foreground"
+                      : "border-border text-muted-foreground"
+                }`}
+              >
+                <span
+                  className={`size-2 shrink-0 rounded-full ${
+                    isActive ? "bg-primary-foreground" : isDone ? "bg-primary" : "bg-border"
+                  }`}
+                />
+                {col.label}
+              </div>
+            );
+          },
         )}
       </div>
 
-      <p className="text-sm">
-        Status atual: <strong>{STATUS_LABELS[status]}</strong>
+      <p className="text-lg font-semibold text-primary">
+        Total: R$ {Number(order.total_amount).toFixed(2)}
       </p>
-      <p className="text-sm text-muted-foreground">Total: R$ {Number(order.total_amount).toFixed(2)}</p>
     </div>
   );
 }
