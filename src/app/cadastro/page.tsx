@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PedeAiLogo } from "@/components/pedeai-logo";
 import { signUp } from "./actions";
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
@@ -38,10 +39,8 @@ export default function CadastroPage() {
   return (
     <div className="dark flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader className="gap-1">
-          <span className="text-sm font-semibold tracking-wide text-primary uppercase">
-            PedeAI
-          </span>
+        <CardHeader className="gap-3">
+          <PedeAiLogo />
           <CardTitle>Cadastrar pizzaria</CardTitle>
         </CardHeader>
         <CardContent>

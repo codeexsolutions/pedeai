@@ -36,7 +36,10 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/loja/") ||
     pathname === "/pedido" ||
     pathname.startsWith("/pedido/") ||
-    pathname.startsWith("/_next");
+    pathname.startsWith("/_next") ||
+    pathname === "/icon" ||
+    pathname === "/apple-icon" ||
+    pathname === "/favicon.ico";
 
   if (!user && !isPublicRoute) {
     const url = request.nextUrl.clone();

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PedeAiLogo } from "@/components/pedeai-logo";
 import { signIn } from "./actions";
 
 export default function LoginPage() {
@@ -14,10 +15,8 @@ export default function LoginPage() {
   return (
     <div className="dark flex min-h-screen items-center justify-center bg-background p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader className="gap-1">
-          <span className="text-sm font-semibold tracking-wide text-primary uppercase">
-            PedeAI
-          </span>
+        <CardHeader className="gap-3">
+          <PedeAiLogo />
           <CardTitle>Entrar no painel</CardTitle>
         </CardHeader>
         <CardContent>
