@@ -45,7 +45,7 @@ export async function signUp(
 
   const baseSlug = slugify(establishmentName);
   if (!baseSlug) {
-    return { error: "Nome da pizzaria inválido." };
+    return { error: "Nome do estabelecimento inválido." };
   }
 
   const logo = formData.get("logo") as File | null;
@@ -97,7 +97,7 @@ export async function signUp(
 
   if (establishmentError || !establishment) {
     await admin.auth.admin.deleteUser(userId);
-    return { error: "Não foi possível criar a pizzaria. Tente novamente." };
+    return { error: "Não foi possível criar o estabelecimento. Tente novamente." };
   }
 
   const { error: profileError } = await admin.from("profiles").insert({
@@ -130,7 +130,7 @@ export async function signUp(
         .update({ logo_url: publicUrl.publicUrl })
         .eq("id", establishment.id);
     }
-    // Falha no upload não bloqueia o cadastro: a pizzaria fica com iniciais por enquanto.
+    // Falha no upload não bloqueia o cadastro: o estabelecimento fica com iniciais por enquanto.
   }
 
   const supabase = await createClient();

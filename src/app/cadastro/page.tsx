@@ -41,12 +41,12 @@ export default function CadastroPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="gap-3">
           <PedeAiLogo />
-          <CardTitle>Cadastrar pizzaria</CardTitle>
+          <CardTitle>Cadastrar estabelecimento</CardTitle>
         </CardHeader>
         <CardContent>
           <form action={formAction} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="establishmentName">Nome da pizzaria</Label>
+              <Label htmlFor="establishmentName">Nome do estabelecimento</Label>
               <Input id="establishmentName" name="establishmentName" required />
             </div>
             <div className="flex flex-col gap-2">
@@ -73,7 +73,7 @@ export default function CadastroPage() {
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                Sem logo? Usamos as iniciais da pizzaria.
+                Sem logo? Usamos as iniciais do estabelecimento.
               </p>
               {logoError && <p className="text-sm text-destructive">{logoError}</p>}
             </div>

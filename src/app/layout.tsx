@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "PedeAI - Painel",
-  description: "Painel de pedidos para pizzarias",
+  description: "Painel de pedidos para estabelecimentos com entrega",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

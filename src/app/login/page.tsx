@@ -43,7 +43,7 @@ export default function LoginPage() {
           <p className="mt-4 text-center text-sm text-muted-foreground">
             Ainda não tem conta?{" "}
             <Link href="/cadastro" className="text-primary underline underline-offset-4">
-              Cadastre sua pizzaria
+              Cadastre seu estabelecimento
             </Link>
           </p>
         </CardContent>
