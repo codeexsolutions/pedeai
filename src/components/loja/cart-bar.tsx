@@ -13,15 +13,18 @@ export function CartBar({ slug }: { slug: string }) {
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="sticky bottom-0 border-t bg-background p-3">
+    <div className="sticky bottom-0 border-t border-border bg-background/95 p-3 backdrop-blur">
       <Link
         href={`/loja/${slug}/checkout`}
-        className={cn(buttonVariants(), "flex w-full justify-between")}
+        className={cn(buttonVariants({ size: "lg" }), "flex w-full justify-between text-base shadow-lg")}
       >
-        <span>
-          {quantity} {quantity === 1 ? "item" : "itens"}
+        <span className="flex items-center gap-2">
+          <span className="flex size-6 items-center justify-center rounded-full bg-primary-foreground/20 text-xs font-bold">
+            {quantity}
+          </span>
+          Ver carrinho
         </span>
-        <span>R$ {total.toFixed(2)}</span>
+        <span className="font-bold">R$ {total.toFixed(2)}</span>
       </Link>
     </div>
   );

@@ -11,10 +11,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useCart } from "@/lib/cart/cart-context";
 import { computeUnitPrice } from "@/lib/cart/types";
+import { ChoiceCard } from "./choice-card";
 import type { Product, Flavor, Crust, Addon } from "@/types/catalog";
 
 const MAX_FLAVORS = 2;
@@ -107,118 +106,144 @@ export function ProductDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{product.name}</DialogTitle>
+      <DialogContent className="max-h-[88vh] gap-0 overflow-y-auto p-0 sm:max-w-md">
+        <DialogHeader className="border-b border-border px-5 py-4">
+          <DialogTitle className="text-lg">{product.name}</DialogTitle>
+          {product.description && (
+            <p className="text-sm text-muted-foreground">{product.description}</p>
+          )}
         </DialogHeader>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5 px-5 py-4">
           {variants.length > 1 && (
-            <div className="flex flex-col gap-2">
-              <Label>Tamanho</Label>
-              <RadioGroup value={variantId} onValueChange={setVariantId}>
+            <section className="flex flex-col gap-2">
+              <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                Tamanho
+              </Label>
+              <div className="grid grid-cols-2 gap-2">
                 {variants.map((v) => (
-                  <label key={v.id} className="flex items-center gap-2 text-sm">
-                    <RadioGroupItem value={v.id} />
-                    {v.name} — R$ {v.price.toFixed(2)}
-                  </label>
+                  <ChoiceCard
+                    key={v.id}
+                    selected={variantId === v.id}
+                    onClick={() => setVariantId(v.id)}
+                    title={v.name}
+                    subtitle={`R$ ${v.price.toFixed(2)}`}
+                  />
                 ))}
-              </RadioGroup>
-            </div>
+              </div>
+            </section>
           )}
 
           {product.is_pizza && (
             <>
-              <div className="flex flex-col gap-2">
-                <Label>
-                  Sabores (até {MAX_FLAVORS}, escolha 2 para meio a meio)
+              <section className="flex flex-col gap-2">
+                <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                  Sabores — escolha até {MAX_FLAVORS} (2 = meio a meio)
                 </Label>
-                <div className="flex flex-col gap-1">
+                <div className="flex flex-col gap-2">
                   {flavors.map((flavor) => (
-                    <label key={flavor.id} className="flex items-center gap-2 text-sm">
-                      <Checkbox
-                        checked={selectedFlavors.includes(flavor.id)}
-                        onCheckedChange={() => toggleFlavor(flavor.id)}
-                        disabled={
-                          !selectedFlavors.includes(flavor.id) &&
-                          selectedFlavors.length >= MAX_FLAVORS
-                        }
-                      />
-                      {flavor.name}
-                      {flavor.extra_price > 0 ? ` (+R$ ${flavor.extra_price.toFixed(2)})` : ""}
-                    </label>
+                    <ChoiceCard
+                      key={flavor.id}
+                      selected={selectedFlavors.includes(flavor.id)}
+                      onClick={() => toggleFlavor(flavor.id)}
+                      disabled={
+                        !selectedFlavors.includes(flavor.id) &&
+                        selectedFlavors.length >= MAX_FLAVORS
+                      }
+                      title={flavor.name}
+                      subtitle={flavor.extra_price > 0 ? `+R$ ${flavor.extra_price.toFixed(2)}` : undefined}
+                    />
                   ))}
                   {flavors.length === 0 && (
                     <p className="text-xs text-muted-foreground">Nenhum sabor cadastrado.</p>
                   )}
                 </div>
-              </div>
+              </section>
 
               {crusts.length > 0 && (
-                <div className="flex flex-col gap-2">
-                  <Label>Borda</Label>
-                  <RadioGroup value={crustId} onValueChange={setCrustId}>
-                    <label className="flex items-center gap-2 text-sm">
-                      <RadioGroupItem value="none" />
-                      Sem borda recheada
-                    </label>
+                <section className="flex flex-col gap-2">
+                  <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                    Borda
+                  </Label>
+                  <div className="flex flex-col gap-2">
+                    <ChoiceCard
+                      selected={crustId === "none"}
+                      onClick={() => setCrustId("none")}
+                      title="Sem borda recheada"
+                    />
                     {crusts.map((c) => (
-                      <label key={c.id} className="flex items-center gap-2 text-sm">
-                        <RadioGroupItem value={c.id} />
-                        {c.name} — R$ {c.price.toFixed(2)}
-                      </label>
+                      <ChoiceCard
+                        key={c.id}
+                        selected={crustId === c.id}
+                        onClick={() => setCrustId(c.id)}
+                        title={c.name}
+                        subtitle={`+R$ ${c.price.toFixed(2)}`}
+                      />
                     ))}
-                  </RadioGroup>
-                </div>
+                  </div>
+                </section>
               )}
 
               {addons.length > 0 && (
-                <div className="flex flex-col gap-2">
-                  <Label>Adicionais</Label>
-                  <div className="flex flex-col gap-1">
+                <section className="flex flex-col gap-2">
+                  <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                    Adicionais
+                  </Label>
+                  <div className="flex flex-col gap-2">
                     {addons.map((addon) => (
-                      <label key={addon.id} className="flex items-center gap-2 text-sm">
-                        <Checkbox
-                          checked={selectedAddons.includes(addon.id)}
-                          onCheckedChange={() => toggleAddon(addon.id)}
-                        />
-                        {addon.name} — R$ {addon.price.toFixed(2)}
-                      </label>
+                      <ChoiceCard
+                        key={addon.id}
+                        selected={selectedAddons.includes(addon.id)}
+                        onClick={() => toggleAddon(addon.id)}
+                        title={addon.name}
+                        subtitle={`+R$ ${addon.price.toFixed(2)}`}
+                      />
                     ))}
                   </div>
-                </div>
+                </section>
               )}
             </>
           )}
 
-          <div className="flex items-center gap-3">
-            <Label>Quantidade</Label>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            >
-              -
-            </Button>
-            <span>{quantity}</span>
-            <Button variant="outline" size="icon-sm" onClick={() => setQuantity((q) => q + 1)}>
-              +
-            </Button>
-          </div>
+          <section className="flex items-center justify-between">
+            <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+              Quantidade
+            </Label>
+            <div className="flex items-center gap-3 rounded-full border border-border px-1.5 py-1">
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                className="flex size-7 items-center justify-center rounded-full text-lg font-bold text-foreground hover:bg-muted"
+              >
+                −
+              </button>
+              <span className="w-4 text-center font-semibold">{quantity}</span>
+              <button
+                type="button"
+                onClick={() => setQuantity((q) => q + 1)}
+                className="flex size-7 items-center justify-center rounded-full text-lg font-bold text-foreground hover:bg-muted"
+              >
+                +
+              </button>
+            </div>
+          </section>
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="notes">Observações</Label>
+          <section className="flex flex-col gap-2">
+            <Label htmlFor="notes" className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+              Observações
+            </Label>
             <Textarea
               id="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Ex: sem cebola"
+              className="resize-none"
             />
-          </div>
+          </section>
         </div>
 
-        <DialogFooter>
-          <Button onClick={handleAdd} disabled={!canAdd} className="w-full justify-between">
+        <DialogFooter className="border-t border-border p-4">
+          <Button onClick={handleAdd} disabled={!canAdd} size="lg" className="w-full justify-between text-base">
             <span>Adicionar</span>
             <span>R$ {(unitPrice * quantity).toFixed(2)}</span>
           </Button>

@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Card, CardContent } from "@/components/ui/card";
+import { ChoiceCard } from "./choice-card";
 import { useCart } from "@/lib/cart/cart-context";
 import { createOrder, type CheckoutPayload } from "@/app/loja/[slug]/checkout/actions";
 
@@ -38,7 +39,12 @@ export function CheckoutForm({ establishment }: { establishment: EstablishmentIn
   const belowMinimum = total < establishment.min_order_amount;
 
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">Seu carrinho está vazio.</p>;
+    return (
+      <div className="flex flex-col items-center gap-2 pt-10 text-center">
+        <span className="text-3xl">🛒</span>
+        <p className="text-sm text-muted-foreground">Seu carrinho está vazio.</p>
+      </div>
+    );
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -84,72 +90,83 @@ export function CheckoutForm({ establishment }: { establishment: EstablishmentIn
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold">Seu pedido</h2>
-        <ul className="flex flex-col gap-1 text-sm">
-          {items.map((item) => (
-            <li key={item.key} className="flex justify-between">
-              <span>
-                {item.quantity}x {item.productName}
-                {item.flavorNames.length > 0 ? ` (${item.flavorNames.join(" / ")})` : ""}
-              </span>
-              <span>R$ {(item.unitPrice * item.quantity).toFixed(2)}</span>
-            </li>
-          ))}
-        </ul>
-        {fulfillmentType === "delivery" && (
-          <div className="flex justify-between text-sm text-muted-foreground">
-            <span>Taxa de entrega</span>
-            <span>R$ {deliveryFee.toFixed(2)}</span>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+      <h1 className="text-xl font-extrabold">Finalizar pedido</h1>
+
+      <Card className="border-border bg-card">
+        <CardContent className="flex flex-col gap-2">
+          <h2 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+            Seu pedido
+          </h2>
+          <ul className="flex flex-col gap-1.5 text-sm">
+            {items.map((item) => (
+              <li key={item.key} className="flex justify-between gap-3">
+                <span className="text-foreground">
+                  {item.quantity}x {item.productName}
+                  {item.flavorNames.length > 0 ? ` (${item.flavorNames.join(" / ")})` : ""}
+                </span>
+                <span className="shrink-0 font-medium">
+                  R$ {(item.unitPrice * item.quantity).toFixed(2)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {fulfillmentType === "delivery" && (
+            <div className="flex justify-between border-t border-border pt-2 text-sm text-muted-foreground">
+              <span>Taxa de entrega</span>
+              <span>R$ {deliveryFee.toFixed(2)}</span>
+            </div>
+          )}
+          <div className="flex justify-between border-t border-border pt-2 text-base font-bold">
+            <span>Total</span>
+            <span className="text-primary">R$ {grandTotal.toFixed(2)}</span>
           </div>
-        )}
-        <div className="flex justify-between text-sm font-semibold">
-          <span>Total</span>
-          <span>R$ {grandTotal.toFixed(2)}</span>
+        </CardContent>
+      </Card>
+
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="customerName">Nome</Label>
+          <Input
+            id="customerName"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            required
+          />
         </div>
-      </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="customerName">Nome</Label>
-        <Input
-          id="customerName"
-          value={customerName}
-          onChange={(e) => setCustomerName(e.target.value)}
-          required
-        />
-      </div>
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="customerPhone">Telefone</Label>
+          <Input
+            id="customerPhone"
+            value={customerPhone}
+            onChange={(e) => setCustomerPhone(e.target.value)}
+            placeholder="11999999999"
+            required
+          />
+        </div>
+      </section>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="customerPhone">Telefone</Label>
-        <Input
-          id="customerPhone"
-          value={customerPhone}
-          onChange={(e) => setCustomerPhone(e.target.value)}
-          placeholder="11999999999"
-          required
-        />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <Label>Entrega ou retirada?</Label>
-        <RadioGroup
-          value={fulfillmentType}
-          onValueChange={(v) => setFulfillmentType(v as "delivery" | "pickup")}
-        >
-          <label className="flex items-center gap-2 text-sm">
-            <RadioGroupItem value="delivery" />
-            Entrega
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <RadioGroupItem value="pickup" />
-            Retirada no balcão
-          </label>
-        </RadioGroup>
-      </div>
+      <section className="flex flex-col gap-2">
+        <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+          Entrega ou retirada?
+        </Label>
+        <div className="grid grid-cols-2 gap-2">
+          <ChoiceCard
+            selected={fulfillmentType === "delivery"}
+            onClick={() => setFulfillmentType("delivery")}
+            title="🛵 Entrega"
+          />
+          <ChoiceCard
+            selected={fulfillmentType === "pickup"}
+            onClick={() => setFulfillmentType("pickup")}
+            title="🏠 Retirada"
+          />
+        </div>
+      </section>
 
       {fulfillmentType === "delivery" && (
-        <div className="flex flex-col gap-3">
+        <section className="flex flex-col gap-3">
           <div className="flex gap-2">
             <div className="flex flex-[2] flex-col gap-2">
               <Label htmlFor="street">Rua</Label>
@@ -175,31 +192,34 @@ export function CheckoutForm({ establishment }: { establishment: EstablishmentIn
               id="reference"
               value={addressReference}
               onChange={(e) => setAddressReference(e.target.value)}
+              className="resize-none"
             />
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="flex flex-col gap-2">
-        <Label>Pagamento</Label>
-        <RadioGroup
-          value={paymentMethod}
-          onValueChange={(v) => setPaymentMethod(v as "pix" | "cash" | "card_on_delivery")}
-        >
-          <label className="flex items-center gap-2 text-sm">
-            <RadioGroupItem value="pix" />
-            Pix
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <RadioGroupItem value="cash" />
-            Dinheiro na entrega/retirada
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <RadioGroupItem value="card_on_delivery" />
-            Cartão na entrega/retirada
-          </label>
-        </RadioGroup>
-      </div>
+      <section className="flex flex-col gap-2">
+        <Label className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+          Pagamento
+        </Label>
+        <div className="flex flex-col gap-2">
+          <ChoiceCard
+            selected={paymentMethod === "pix"}
+            onClick={() => setPaymentMethod("pix")}
+            title="Pix"
+          />
+          <ChoiceCard
+            selected={paymentMethod === "cash"}
+            onClick={() => setPaymentMethod("cash")}
+            title="Dinheiro na entrega/retirada"
+          />
+          <ChoiceCard
+            selected={paymentMethod === "card_on_delivery"}
+            onClick={() => setPaymentMethod("card_on_delivery")}
+            title="Cartão na entrega/retirada"
+          />
+        </div>
+      </section>
 
       {belowMinimum && (
         <p className="text-sm text-destructive">
@@ -208,7 +228,7 @@ export function CheckoutForm({ establishment }: { establishment: EstablishmentIn
       )}
       {error && <p className="text-sm text-destructive">{error}</p>}
 
-      <Button type="submit" disabled={submitting || belowMinimum}>
+      <Button type="submit" disabled={submitting || belowMinimum} size="lg" className="text-base">
         {submitting ? "Enviando..." : `Confirmar pedido — R$ ${grandTotal.toFixed(2)}`}
       </Button>
     </form>
