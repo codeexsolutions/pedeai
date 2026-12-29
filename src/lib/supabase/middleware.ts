@@ -32,6 +32,7 @@ export async function updateSession(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublicRoute =
     pathname.startsWith("/login") ||
+    pathname.startsWith("/cadastro") ||
     pathname.startsWith("/loja/") ||
     pathname === "/pedido" ||
     pathname.startsWith("/pedido/") ||
