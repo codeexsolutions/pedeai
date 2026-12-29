@@ -18,9 +18,9 @@ export default async function PainelLayout({ children }: { children: React.React
   }
 
   return (
-    <div className="dark flex min-h-screen bg-background text-foreground">
+    <div className="dark flex h-screen overflow-hidden bg-background text-foreground">
       <PainelSidebar establishmentName={establishmentName} userEmail={user?.email ?? null} />
-      <main className="flex-1 overflow-x-auto p-6">{children}</main>
+      <main className="flex-1 overflow-y-auto overflow-x-hidden p-6">{children}</main>
     </div>
   );
 }
