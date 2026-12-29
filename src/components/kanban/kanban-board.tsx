@@ -53,9 +53,18 @@ export function KanbanBoard({ initialOrders }: { initialOrders: Order[] }) {
           .sort((a, b) => a.created_at.localeCompare(b.created_at));
 
         return (
-          <div key={column.key} className="flex flex-col gap-2">
+          <div key={column.key} className="flex flex-col gap-2 rounded-lg bg-muted/40 p-2">
             <div className="flex items-center justify-between px-1">
-              <h2 className="text-sm font-medium text-muted-foreground">{column.label}</h2>
+              <h2 className="flex items-center gap-2 text-sm font-medium text-foreground">
+                <span
+                  className={
+                    column.key === "completed"
+                      ? "size-2 rounded-full bg-muted-foreground/40"
+                      : "size-2 rounded-full bg-primary"
+                  }
+                />
+                {column.label}
+              </h2>
               <span className="text-xs text-muted-foreground">{columnOrders.length}</span>
             </div>
             <div className="flex flex-col gap-3">

@@ -13,7 +13,10 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
       <Card className="w-full max-w-sm">
-        <CardHeader>
+        <CardHeader className="gap-1">
+          <span className="text-sm font-semibold tracking-wide text-primary uppercase">
+            PedeAI
+          </span>
           <CardTitle>Entrar no painel</CardTitle>
         </CardHeader>
         <CardContent>
