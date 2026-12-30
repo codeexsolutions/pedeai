@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LogoField } from "@/components/painel/logo-field";
 import { updateEstablishment } from "./actions";
 
 export default async function ConfiguracoesPage() {
@@ -33,7 +34,7 @@ export default async function ConfiguracoesPage() {
 
       <Card className="max-w-lg">
         <CardHeader>
-          <CardTitle className="text-base">Dados da pizzaria</CardTitle>
+          <CardTitle className="text-base">Dados do estabelecimento</CardTitle>
         </CardHeader>
         <CardContent>
           <form action={updateEstablishment} className="flex flex-col gap-4">
@@ -41,6 +42,11 @@ export default async function ConfiguracoesPage() {
               <Label htmlFor="name">Nome</Label>
               <Input id="name" name="name" defaultValue={establishment.name} required />
             </div>
+
+            <LogoField
+              establishmentName={establishment.name}
+              currentLogoUrl={establishment.logo_url}
+            />
 
             <div className="flex flex-col gap-2">
               <Label htmlFor="phone">Telefone / WhatsApp</Label>

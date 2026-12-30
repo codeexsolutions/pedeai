@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { validateLogo, uploadEstablishmentLogo } from "@/lib/storage/logo";
 
 export async function updateEstablishment(formData: FormData) {
   const supabase = await createClient();
@@ -23,17 +25,33 @@ export async function updateEstablishment(formData: FormData) {
   const minOrderAmount = Number(formData.get("min_order_amount"));
   const openingHours = (formData.get("opening_hours") as string) || null;
   const isActive = formData.get("is_active") === "on";
+  const removeLogo = formData.get("remove_logo") === "on";
+
+  const updates: Record<string, unknown> = {
+    name,
+    phone,
+    delivery_fee: deliveryFee,
+    min_order_amount: minOrderAmount,
+    opening_hours: openingHours,
+    is_active: isActive,
+  };
+
+  const logo = formData.get("logo") as File | null;
+  if (logo && logo.size > 0) {
+    const logoError = validateLogo(logo);
+    if (logoError) throw new Error(logoError);
+
+    const admin = createAdminClient();
+    const logoUrl = await uploadEstablishmentLogo(admin, profile.establishment_id, logo);
+    if (!logoUrl) throw new Error("Falha ao enviar a logo. Tente novamente.");
+    updates.logo_url = logoUrl;
+  } else if (removeLogo) {
+    updates.logo_url = null;
+  }
 
   const { error } = await supabase
     .from("establishments")
-    .update({
-      name,
-      phone,
-      delivery_fee: deliveryFee,
-      min_order_amount: minOrderAmount,
-      opening_hours: openingHours,
-      is_active: isActive,
-    })
+    .update(updates)
     .eq("id", profile.establishment_id);
 
   if (error) throw new Error(`Falha ao salvar: ${error.message}`);

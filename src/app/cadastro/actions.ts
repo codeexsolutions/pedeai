@@ -3,15 +3,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { validateLogo, uploadEstablishmentLogo } from "@/lib/storage/logo";
 
 export type SignupState = { error: string };
-
-const MAX_LOGO_BYTES = 2 * 1024 * 1024; // 2MB — limite obrigatório para não pesar no storage
-const ALLOWED_LOGO_TYPES: Record<string, string> = {
-  "image/png": "png",
-  "image/jpeg": "jpg",
-  "image/webp": "webp",
-};
 
 function slugify(name: string) {
   return name
@@ -51,11 +45,9 @@ export async function signUp(
   const logo = formData.get("logo") as File | null;
   const hasLogo = logo && logo.size > 0;
   if (hasLogo) {
-    if (!ALLOWED_LOGO_TYPES[logo.type]) {
-      return { error: "Formato de imagem inválido. Use PNG, JPG ou WEBP." };
-    }
-    if (logo.size > MAX_LOGO_BYTES) {
-      return { error: "A logo deve ter no máximo 2MB." };
+    const logoError = validateLogo(logo);
+    if (logoError) {
+      return { error: logoError };
     }
   }
 
@@ -113,22 +105,9 @@ export async function signUp(
   }
 
   if (hasLogo) {
-    const ext = ALLOWED_LOGO_TYPES[logo.type];
-    const { error: uploadError } = await admin.storage
-      .from("logos")
-      .upload(`${establishment.id}/logo.${ext}`, logo, {
-        contentType: logo.type,
-        upsert: true,
-      });
-
-    if (!uploadError) {
-      const { data: publicUrl } = admin.storage
-        .from("logos")
-        .getPublicUrl(`${establishment.id}/logo.${ext}`);
-      await admin
-        .from("establishments")
-        .update({ logo_url: publicUrl.publicUrl })
-        .eq("id", establishment.id);
+    const logoUrl = await uploadEstablishmentLogo(admin, establishment.id, logo);
+    if (logoUrl) {
+      await admin.from("establishments").update({ logo_url: logoUrl }).eq("id", establishment.id);
     }
     // Falha no upload não bloqueia o cadastro: o estabelecimento fica com iniciais por enquanto.
   }
