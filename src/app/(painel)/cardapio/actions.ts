@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 async function getEstablishmentId() {
   const supabase = await createClient();
@@ -30,6 +31,26 @@ function revalidateCardapio(slug: string | null) {
   if (slug) revalidatePath(`/loja/${slug}`);
 }
 
+// Garante que a categoria enviada pelo formulário realmente pertence ao
+// estabelecimento do usuário — um category_id de outro estabelecimento (ex:
+// sessão antiga em outra aba) não é barrado pela RLS de products, só a de
+// categories, então sem essa checagem o produto fica com uma referência
+// "órfã" que nunca aparece em nenhum cardápio.
+async function resolveCategoryId(
+  supabase: SupabaseClient,
+  establishmentId: string,
+  categoryId: string | null,
+): Promise<string | null> {
+  if (!categoryId) return null;
+  const { data } = await supabase
+    .from("categories")
+    .select("id")
+    .eq("id", categoryId)
+    .eq("establishment_id", establishmentId)
+    .maybeSingle();
+  return data?.id ?? null;
+}
+
 export async function createCategory(formData: FormData) {
   const name = formData.get("name") as string;
   const { supabase, establishmentId, slug } = await getEstablishmentId();
@@ -49,13 +70,14 @@ export async function deleteCategory(formData: FormData) {
 export async function createProduct(formData: FormData) {
   const name = formData.get("name") as string;
   const description = (formData.get("description") as string) || null;
-  const categoryId = (formData.get("category_id") as string) || null;
+  const rawCategoryId = (formData.get("category_id") as string) || null;
   const imageUrl = (formData.get("image_url") as string) || null;
   const variantName = (formData.get("variant_name") as string) || "Único";
   const price = Number(formData.get("price"));
   const isPizza = formData.get("is_pizza") === "on";
 
   const { supabase, establishmentId, slug } = await getEstablishmentId();
+  const categoryId = await resolveCategoryId(supabase, establishmentId, rawCategoryId);
 
   const { data: product, error } = await supabase
     .from("products")
@@ -85,11 +107,12 @@ export async function updateProduct(formData: FormData) {
   const id = formData.get("id") as string;
   const name = formData.get("name") as string;
   const description = (formData.get("description") as string) || null;
-  const categoryId = (formData.get("category_id") as string) || null;
+  const rawCategoryId = (formData.get("category_id") as string) || null;
   const imageUrl = (formData.get("image_url") as string) || null;
   const isPizza = formData.get("is_pizza") === "on";
 
-  const { supabase, slug } = await getEstablishmentId();
+  const { supabase, establishmentId, slug } = await getEstablishmentId();
+  const categoryId = await resolveCategoryId(supabase, establishmentId, rawCategoryId);
 
   await supabase
     .from("products")

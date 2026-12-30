@@ -20,7 +20,10 @@ export function ProductList({
 }) {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
-  const uncategorized = products.filter((p) => !p.category_id);
+  const categoryIds = new Set(categories.map((c) => c.id));
+  // Inclui também produtos cujo category_id aponta para uma categoria que não existe mais
+  // (ex: categoria excluída), para não sumirem silenciosamente do cardápio.
+  const uncategorized = products.filter((p) => !p.category_id || !categoryIds.has(p.category_id));
   const groups = [
     ...categories.map((category) => ({
       category,
