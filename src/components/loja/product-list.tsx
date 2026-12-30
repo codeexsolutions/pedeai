@@ -79,9 +79,14 @@ export function ProductList({
                           {product.description}
                         </p>
                       )}
-                      <div className="mt-1 flex items-center justify-between gap-1">
-                        <span className="truncate text-sm font-bold text-primary">
-                          {prices.length > 1 ? "a partir de " : ""}R$ {minPrice.toFixed(2)}
+                      <div className="mt-1 flex items-end justify-between gap-1">
+                        <span className="text-xs font-bold leading-tight text-primary">
+                          {prices.length > 1 && (
+                            <span className="block text-[10px] font-medium text-muted-foreground">
+                              a partir de
+                            </span>
+                          )}
+                          R$ {minPrice.toFixed(2)}
                         </span>
                         <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                           +
