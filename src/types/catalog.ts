@@ -65,4 +65,7 @@ export interface Establishment {
   opening_hours: string | null;
   logo_url: string | null;
   is_active: boolean;
+  pix_key: string | null;
+  pix_merchant_name: string | null;
+  pix_city: string | null;
 }

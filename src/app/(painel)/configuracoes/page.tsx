@@ -106,6 +106,48 @@ export default async function ConfiguracoesPage() {
               <Label htmlFor="is_active">Loja aberta para receber pedidos</Label>
             </div>
 
+            <div className="flex flex-col gap-3 rounded-lg border border-border p-3">
+              <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                Pix (QR code na tela do cliente)
+              </p>
+
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="pix_key">Chave Pix</Label>
+                <Input
+                  id="pix_key"
+                  name="pix_key"
+                  defaultValue={establishment.pix_key ?? ""}
+                  placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
+                />
+              </div>
+
+              <div className="flex gap-3">
+                <div className="flex flex-1 flex-col gap-2">
+                  <Label htmlFor="pix_merchant_name">Nome do recebedor</Label>
+                  <Input
+                    id="pix_merchant_name"
+                    name="pix_merchant_name"
+                    defaultValue={establishment.pix_merchant_name ?? ""}
+                    placeholder={establishment.name}
+                    maxLength={25}
+                  />
+                </div>
+                <div className="flex flex-1 flex-col gap-2">
+                  <Label htmlFor="pix_city">Cidade</Label>
+                  <Input
+                    id="pix_city"
+                    name="pix_city"
+                    defaultValue={establishment.pix_city ?? ""}
+                    placeholder="Ex: Fortaleza"
+                    maxLength={15}
+                  />
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Sem chave Pix cadastrada, o cliente não verá o QR code na confirmação do pedido.
+              </p>
+            </div>
+
             <Button type="submit" className="self-start">
               Salvar
             </Button>

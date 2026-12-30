@@ -26,6 +26,9 @@ export async function updateEstablishment(formData: FormData) {
   const openingHours = (formData.get("opening_hours") as string) || null;
   const isActive = formData.get("is_active") === "on";
   const removeLogo = formData.get("remove_logo") === "on";
+  const pixKey = (formData.get("pix_key") as string)?.trim() || null;
+  const pixMerchantName = (formData.get("pix_merchant_name") as string)?.trim() || null;
+  const pixCity = (formData.get("pix_city") as string)?.trim() || null;
 
   const updates: Record<string, unknown> = {
     name,
@@ -34,6 +37,9 @@ export async function updateEstablishment(formData: FormData) {
     min_order_amount: minOrderAmount,
     opening_hours: openingHours,
     is_active: isActive,
+    pix_key: pixKey,
+    pix_merchant_name: pixMerchantName,
+    pix_city: pixCity,
   };
 
   const logo = formData.get("logo") as File | null;

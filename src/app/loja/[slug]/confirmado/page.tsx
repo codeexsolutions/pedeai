@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { STATUS_LABELS } from "@/lib/orders";
+import { buildPixPayload } from "@/lib/pix/brcode";
+import { PixPayment } from "@/components/loja/pix-payment";
 import type { OrderStatus } from "@/types/order";
 
 export default async function ConfirmadoPage({
@@ -21,12 +23,27 @@ export default async function ConfirmadoPage({
   const supabase = await createClient();
 
   const [{ data: establishment }, { data: orderRows }] = await Promise.all([
-    supabase.from("establishments").select("name, phone").eq("slug", slug).single(),
+    supabase
+      .from("establishments")
+      .select("name, phone, pix_key, pix_merchant_name, pix_city")
+      .eq("slug", slug)
+      .single(),
     supabase.rpc("get_order_by_tracking_token", { token }),
   ]);
 
   const order = orderRows?.[0];
   if (!establishment || !order) notFound();
+
+  const pixPayload =
+    order.payment_method === "pix" && establishment.pix_key
+      ? buildPixPayload({
+          key: establishment.pix_key,
+          merchantName: establishment.pix_merchant_name || establishment.name,
+          merchantCity: establishment.pix_city || "BRASIL",
+          amount: Number(order.total_amount),
+          txId: order.id,
+        })
+      : null;
 
   const whatsappMessage = encodeURIComponent(
     `Olá, ${establishment.name}! Acabei de fazer um pedido pelo site.\nCliente: ${order.customer_name}\nTotal: R$ ${Number(order.total_amount).toFixed(2)}`,
@@ -50,6 +67,12 @@ export default async function ConfirmadoPage({
       <p className="text-lg font-semibold text-primary">
         R$ {Number(order.total_amount).toFixed(2)}
       </p>
+
+      {pixPayload && (
+        <div className="w-full">
+          <PixPayment payload={pixPayload} />
+        </div>
+      )}
 
       <div className="mt-4 flex w-full flex-col gap-3">
         {whatsappLink && (
