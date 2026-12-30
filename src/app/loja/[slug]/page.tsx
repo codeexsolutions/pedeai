@@ -30,6 +30,7 @@ export default async function LojaPage({ params }: { params: Promise<{ slug: str
       .from("products")
       .select("*, product_variants(*)")
       .eq("establishment_id", establishment.id)
+      .eq("is_active", true)
       .order("sort_order"),
     supabase.from("flavors").select("*").eq("establishment_id", establishment.id),
     supabase.from("crusts").select("*").eq("establishment_id", establishment.id),
