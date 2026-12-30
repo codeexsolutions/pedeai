@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { PainelSidebar } from "@/components/painel-sidebar";
+import { PainelShell } from "@/components/painel-shell";
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -24,13 +24,12 @@ export default async function PainelLayout({ children }: { children: React.React
   }
 
   return (
-    <div className="dark flex h-screen overflow-hidden bg-background text-foreground">
-      <PainelSidebar
-        establishmentName={establishmentName}
-        establishmentLogoUrl={establishmentLogoUrl}
-        userEmail={user?.email ?? null}
-      />
-      <main className="flex-1 overflow-y-auto overflow-x-hidden p-6">{children}</main>
-    </div>
+    <PainelShell
+      establishmentName={establishmentName}
+      establishmentLogoUrl={establishmentLogoUrl}
+      userEmail={user?.email ?? null}
+    >
+      {children}
+    </PainelShell>
   );
 }
