@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +30,7 @@ export function ProductCard({
   categories: Category[];
 }) {
   const [editOpen, setEditOpen] = useState(false);
+  const router = useRouter();
 
   return (
     <Card>
@@ -133,6 +135,7 @@ export function ProductCard({
             action={async (formData) => {
               await updateProduct(formData);
               setEditOpen(false);
+              router.refresh();
             }}
             className="flex flex-col gap-3"
           >
