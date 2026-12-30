@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PedeAI - Painel",
+  title: { default: "PedeAI", template: "%s · PedeAI" },
   description: "Painel de pedidos para estabelecimentos com entrega",
 };
 

@@ -1,5 +1,10 @@
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { PainelShell } from "@/components/painel-shell";
+
+export const metadata: Metadata = {
+  title: "Painel",
+};
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
