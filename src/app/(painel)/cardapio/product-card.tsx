@@ -30,6 +30,8 @@ export function ProductCard({
   categories: Category[];
 }) {
   const [editOpen, setEditOpen] = useState(false);
+  const [editError, setEditError] = useState("");
+  const [saving, setSaving] = useState(false);
   const router = useRouter();
 
   return (
@@ -64,7 +66,10 @@ export function ProductCard({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setEditOpen(true)}
+              onClick={() => {
+                setEditError("");
+                setEditOpen(true);
+              }}
             >
               Editar
             </Button>
@@ -133,9 +138,17 @@ export function ProductCard({
           </DialogHeader>
           <form
             action={async (formData) => {
-              await updateProduct(formData);
-              setEditOpen(false);
-              router.refresh();
+              setSaving(true);
+              setEditError("");
+              try {
+                await updateProduct(formData);
+                setEditOpen(false);
+                router.refresh();
+              } catch (err) {
+                setEditError(err instanceof Error ? err.message : "Falha ao salvar.");
+              } finally {
+                setSaving(false);
+              }
             }}
             className="flex flex-col gap-3"
           >
@@ -201,8 +214,12 @@ export function ProductCard({
               </Label>
             </div>
 
+            {editError && <p className="text-sm text-destructive">{editError}</p>}
+
             <DialogFooter>
-              <Button type="submit">Salvar</Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? "Salvando..." : "Salvar"}
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>

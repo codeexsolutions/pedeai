@@ -114,7 +114,7 @@ export async function updateProduct(formData: FormData) {
   const { supabase, establishmentId, slug } = await getEstablishmentId();
   const categoryId = await resolveCategoryId(supabase, establishmentId, rawCategoryId);
 
-  await supabase
+  const { error, data } = await supabase
     .from("products")
     .update({
       name,
@@ -123,7 +123,13 @@ export async function updateProduct(formData: FormData) {
       image_url: imageUrl,
       is_pizza: isPizza,
     })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
+
+  if (error) throw new Error(`Falha ao salvar: ${error.message}`);
+  if (!data || data.length === 0) {
+    throw new Error("Não foi possível salvar: produto não encontrado ou sem permissão.");
+  }
 
   revalidateCardapio(slug);
 }
