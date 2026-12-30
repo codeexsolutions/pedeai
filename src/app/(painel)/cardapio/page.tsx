@@ -24,6 +24,16 @@ import {
 
 export default async function CardapioPage() {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("establishment_id")
+    .eq("id", user!.id)
+    .single();
+  const establishmentId = profile!.establishment_id;
 
   const [
     { data: categories },
@@ -32,14 +42,15 @@ export default async function CardapioPage() {
     { data: crusts },
     { data: addons },
   ] = await Promise.all([
-    supabase.from("categories").select("*").order("name"),
+    supabase.from("categories").select("*").eq("establishment_id", establishmentId).order("name"),
     supabase
       .from("products")
       .select("*, product_variants(*)")
+      .eq("establishment_id", establishmentId)
       .order("name"),
-    supabase.from("flavors").select("*").order("name"),
-    supabase.from("crusts").select("*").order("name"),
-    supabase.from("addons").select("*").order("name"),
+    supabase.from("flavors").select("*").eq("establishment_id", establishmentId).order("name"),
+    supabase.from("crusts").select("*").eq("establishment_id", establishmentId).order("name"),
+    supabase.from("addons").select("*").eq("establishment_id", establishmentId).order("name"),
   ]);
 
   const categoryList = (categories as Category[]) ?? [];
